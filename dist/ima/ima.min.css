@@ -1,0 +1,1 @@
+.video-ads{z-index:2!important}.video-ads:after{background-color:#999;border-radius:2px;bottom:20px;color:#fff;content:attr(data-badge-text);display:none;font-size:11px;padding:2px 6px;pointer-events:none;position:absolute;right:20px;z-index:1}.video-ads[data-badge-text]:after{display:block}

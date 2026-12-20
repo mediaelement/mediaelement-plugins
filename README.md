@@ -187,6 +187,7 @@ See`src/` directory, and check how the files were written to ensure compatibilit
 * [Facebook Pixel](docs/facebook-pixel.md)
 * [Google Analytics](docs/google-analytics.md)
 * [Google Tag Manager](docs/google-tag-manager.md)
+* [IMA](docs/ima.md)
 * [Jump Forward](docs/jump-forward.md)
 * [Loop](docs/loop.md)
 * [Markers](docs/markers.md)
