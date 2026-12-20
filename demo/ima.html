@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MediaElement.js 7.0.7 - IMA SDK Plugin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/5.0.0/normalize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mediaelement/7.0.7/mediaelementplayer.min.css">
+    <link rel="stylesheet" href="../dist/ima/ima.css">
+    <link rel="stylesheet" href="demo.css">
+    <style>
+        .video-container {
+            max-width: 720px;
+            height: 400px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>IMA SDK Plugin</h1>
+        <p><a href="index.html">Back to Main</a></p>
+
+        <form action="" method="get">
+            <p>
+                <label for="vasttag">Vast tag</label>
+                <input name="vasttag" id="vasttag" type="text" value="">
+            </p>
+            <p>
+                <label for="select">Select Vast Tag</label>
+                <select name="select" id="select"></select>
+            </p>
+            <p><button type="submit">Save / Reload</button></p>
+        </form>
+
+        <div class="video-container">
+            <video id="video" width="100%" height="100%" controls playsinline
+                   poster="https://media.w3.org/2010/05/sintel/poster.png">
+                <source src="https://media.w3.org/2010/05/sintel/trailer.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <h2>Events</h2>
+        <ul id="messages"></ul>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mediaelement/7.0.7/mediaelement-and-player.min.js"></script>
+    <script src="../dist/ima/ima.js"></script>
+    <script>
+        // Public sample tags provided by Google for testing the IMA SDK
+        const vastList = {
+          1: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dlinear&correlator=",
+            name: "IMA Single Inline Linear",
+          },
+          2: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dskippablelinear&correlator=",
+            name: "IMA Single Skippable Inline",
+          },
+          3: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dredirectlinear&correlator=",
+            name: "IMA Single Redirect Linear",
+          },
+          4: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dredirecterror&nofb=1&correlator=",
+            name: "IMA Single Redirect Error",
+          },
+          5: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dredirecterror&correlator=",
+            name: "IMA Single Redirect Error With Fallback",
+          },
+          8: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=480x70&iu=/124319096/external/single_ad_samples&ciu_szs=300x250&impl=s&gdfp_req=1&env=vp&output=vast&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ct%3Dnonlinear&correlator=",
+            name: "IMA Single Non-linear Inline",
+          },
+          9: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpreonly&cmsid=496&vid=short_onecue&correlator=",
+            name: "IMA VMAP Pre-roll",
+          },
+          10: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpreonlybumper&cmsid=496&vid=short_onecue&correlator=",
+            name: "IMA VMAP Pre-roll + Bumper",
+          },
+          11: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpostonly&cmsid=496&vid=short_onecue&correlator=",
+            name: "IMA VMAP Post-roll",
+          },
+          12: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpostonlybumper&cmsid=496&vid=short_onecue&correlator=",
+            name: "IMA VMAP Post-roll + Bumper",
+          },
+          13: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpremidpost&cmsid=496&vid=short_onecue&correlator=",
+            name: "IMA VMAP Pre-, Mid-, and Post-rolls, Single Ads",
+          },
+          14: {
+            url: "https://pubads.g.doubleclick.net/gampad/ads?sz=640x480&iu=/124319096/external/ad_rule_samples&ciu_szs=300x250&ad_rule=1&impl=s&gdfp_req=1&env=vp&output=vmap&unviewed_position_start=1&cust_params=deployment%3Ddevsite%26sample_ar%3Dpremidpostlongpod&cmsid=496&vid=short_tencue&correlator=",
+            name: "IMA VMAP - Pre-roll Single Ad, Mid-roll Standard Pods with 5 Ads Every 10 Seconds for 1:40, Post-roll Single Ad",
+          },
+        };
+
+        const params = new URL(window.location.href).searchParams;
+        const selected = vastList[params.get('select')] ? params.get('select') : '1';
+        const customTag = params.get('vasttag') || '';
+
+        // A custom tag takes precedence over the selected sample
+        const vastTag = customTag || vastList[selected].url;
+
+        const select = document.getElementById('select');
+        Object.keys(vastList).forEach((key) => {
+            select.add(new Option(vastList[key].name, key, false, key === selected));
+        });
+        document.getElementById('vasttag').value = customTag;
+
+        function addMessage(text) {
+            const li = document.createElement('li');
+            li.textContent = `${new Date().toTimeString().slice(0, 8)} ${text}`;
+            document.getElementById('messages').appendChild(li);
+        }
+
+        const player = new MediaElementPlayer('video', {
+            stretching: 'fill',
+            features: ['playpause', 'current', 'progress', 'duration', 'volume', 'fullscreen', 'ima'],
+            enableAutosize: false,
+            vastTag,
+            iconSprite: 'mejs-controls.svg',
+        });
+
+        player.container.addEventListener('adEvent', (e) => {
+            const name = e.detail.target.getEvent();
+            if (name !== 'adProgress') {
+                addMessage(name);
+            }
+        });
+
+        player.container.addEventListener('adError', (e) => {
+            const error = e.detail.target.getErrorInfo();
+            addMessage(`AD Error: ${error.getErrorCode()} : ${error.getMessage()}`);
+        });
+
+        // Ads can play in the same video element, so remember the content source
+        // and only destroy the player when the content itself has ended
+        player.media.addEventListener('play', (e) => {
+            const target = e.detail.target;
+            if (!target.tmp) {
+                target.tmp = target.src;
+            }
+        });
+        player.media.addEventListener('ended', (e) => {
+            const target = e.detail.target;
+            if (target.tmp === target.src) {
+                player.destroy();
+            }
+        });
+    </script>
+</body>
+</html>
